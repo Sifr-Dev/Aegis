@@ -1,4 +1,5 @@
 // Aegis prototype entry point (the clean-architecture API).
+// prototype entry point for Aegis
 package main
 
 import (
