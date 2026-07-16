@@ -1,6 +1,6 @@
 openapi: "3.0.3"
 info:
-  title: Go Clean Architecture API
+  title: Aegis API
   description: |
     Layered Go REST API for user registration, task ownership, and explicit
     administrator management.
@@ -14,7 +14,7 @@ info:
     refresh token revokes the successor credentials.
   version: "1.0.0"
   contact:
-    name: Go Clean Architecture contributors
+    name: Aegis contributors
 servers:
   - url: http://localhost:8080
     description: Local development

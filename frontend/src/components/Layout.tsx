@@ -48,7 +48,7 @@ export function Layout() {
         <div className="flex items-center justify-between h-12 px-4 border-b border-zinc-800/50">
           <div className="flex items-center gap-2.5">
             <div className="w-6 h-6 rounded-md bg-accent flex items-center justify-center">
-              <span className="text-[10px] font-bold text-white tracking-tight">G</span>
+              <span className="text-[10px] font-bold text-white tracking-tight">A</span>
             </div>
             <span className="text-sm font-semibold text-zinc-100 tracking-tight">Aegis</span>
           </div>
