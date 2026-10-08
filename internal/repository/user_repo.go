@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Sifr-Dev/mizan/internal/domain"
-	"github.com/Sifr-Dev/mizan/internal/repository/dbgen"
+	"github.com/Sifr-Dev/Aegis/internal/domain"
+	"github.com/Sifr-Dev/Aegis/internal/repository/dbgen"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"

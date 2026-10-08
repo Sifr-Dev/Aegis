@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Sifr-Dev/mizan/internal/domain"
-	"github.com/Sifr-Dev/mizan/internal/infra/auth"
+	"github.com/Sifr-Dev/Aegis/internal/domain"
+	"github.com/Sifr-Dev/Aegis/internal/infra/auth"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )

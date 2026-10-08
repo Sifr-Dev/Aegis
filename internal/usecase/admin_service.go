@@ -3,7 +3,7 @@ package usecase
 import (
 	"context"
 
-	"github.com/Sifr-Dev/mizan/internal/domain"
+	"github.com/Sifr-Dev/Aegis/internal/domain"
 	"github.com/google/uuid"
 )
 
