@@ -44,11 +44,11 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: go_db_test
+          POSTGRES_DB: aegis_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d go_db_test"
+          --health-cmd "pg_isready -U postgres -d aegis_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -62,7 +62,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/go_db_test?sslmode=disable
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/aegis_test?sslmode=disable
       REDIS_URL: redis://localhost:6379/0
       MIGRATE_VERSION: v4.20.1
       SQLC_VERSION: v1.31.1
@@ -157,7 +157,7 @@ jobs:
 
       - name: Verify migrated registration and protected profile
         run: |
-          registration=$(curl -fsS -c /tmp/go-db-cookies.txt \
+          registration=$(curl -fsS -c /tmp/aegis-cookies.txt \
             -H 'Content-Type: application/json' \
             -d '{"name":"Container User","email":"container@example.com","password":"correct horse battery staple"}' \
             http://127.0.0.1:8080/api/v1/auth/register)
@@ -167,8 +167,8 @@ jobs:
             echo 'refresh token leaked into the JSON response' >&2
             exit 1
           fi
-          grep -q '#HttpOnly_' /tmp/go-db-cookies.txt
-          profile=$(curl -fsS -b /tmp/go-db-cookies.txt \
+          grep -q '#HttpOnly_' /tmp/aegis-cookies.txt
+          profile=$(curl -fsS -b /tmp/aegis-cookies.txt \
             -H "Authorization: Bearer $token" \
             http://127.0.0.1:8080/api/v1/users/me)
           python3 -c 'import json,sys; payload=json.loads(sys.argv[1]); assert payload["data"]["email"] == "container@example.com"' "$profile"
