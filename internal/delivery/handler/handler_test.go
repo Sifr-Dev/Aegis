@@ -8,8 +8,10 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Sifr-Dev/Aegis/internal/domain"
+	"github.com/Sifr-Dev/Aegis/internal/infra/auth"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -227,4 +229,22 @@ func TestRouterWithEmptyCORSAllowlistDoesNotGrantCrossOriginAccess(t *testing.T)
 
 	assert.Empty(t, recorder.Header().Get("Access-Control-Allow-Origin"))
 	assert.Empty(t, recorder.Header().Get("Access-Control-Allow-Credentials"))
+}
+
+func TestRouterRegistersTaskRoutesWithAndWithoutTrailingSlash(t *testing.T) {
+	tokenManager := auth.NewTokenManager(
+		"router-test-secret-with-at-least-32-bytes",
+		time.Minute,
+		time.Hour,
+		auth.NewMemorySessionStore(),
+	)
+	router := NewRouter(&Dependencies{TokenMgr: tokenManager})
+
+	for _, path := range []string{"/api/v1/tasks", "/api/v1/tasks/"} {
+		request := httptest.NewRequest(http.MethodGet, path, nil)
+		recorder := httptest.NewRecorder()
+		router.ServeHTTP(recorder, request)
+
+		assert.Equal(t, http.StatusUnauthorized, recorder.Code, path)
+	}
 }
