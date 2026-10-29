@@ -1,5 +1,7 @@
 # Verification
 
+**English** | [العربية](ar/verification.md)
+
 This page records the checks run for the current tree on 2025-12-18. The
 environment was Linux amd64 with Go 1.27.4, Node 26.13.1, npm 12.2.3 and Docker
 29.10.1. PostgreSQL was 17.12 and Redis was the `redis:7-alpine` image.
