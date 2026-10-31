@@ -31,7 +31,7 @@ audit.
 ## Install
 
 ```sh
-go install github.com/Sifr-Dev/Aegis@latest
+go install github.com/Sifr-Dev/Aegis/cmd/api@latest
 ```
 
 The command installs the API as `Aegis` in `$(go env GOPATH)/bin`. The service
