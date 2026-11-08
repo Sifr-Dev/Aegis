@@ -7,10 +7,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/Sifr-Dev/mizan/config"
-	"github.com/Sifr-Dev/mizan/internal/infra/db"
-	"github.com/Sifr-Dev/mizan/internal/repository"
-	"github.com/Sifr-Dev/mizan/internal/usecase"
+	"github.com/Sifr-Dev/Aegis/config"
+	"github.com/Sifr-Dev/Aegis/internal/infra/db"
+	"github.com/Sifr-Dev/Aegis/internal/repository"
+	"github.com/Sifr-Dev/Aegis/internal/usecase"
 )
 
 func main() {

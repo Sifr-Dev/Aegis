@@ -7,9 +7,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/Sifr-Dev/mizan/internal/delivery/handler/middleware"
-	"github.com/Sifr-Dev/mizan/internal/domain"
-	"github.com/Sifr-Dev/mizan/internal/infra/auth"
+	"github.com/Sifr-Dev/Aegis/internal/delivery/handler/middleware"
+	"github.com/Sifr-Dev/Aegis/internal/domain"
+	"github.com/Sifr-Dev/Aegis/internal/infra/auth"
 	"github.com/go-chi/chi/v5"
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
