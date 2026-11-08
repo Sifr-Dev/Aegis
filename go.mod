@@ -1,4 +1,4 @@
-module github.com/Sifr-Dev/mizan
+module github.com/Sifr-Dev/Aegis
 
 go 1.26.3
 
