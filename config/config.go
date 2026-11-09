@@ -60,8 +60,8 @@ type (
 
 	JWTConfig struct {
 		Secret            string        `env-required:"true" yaml:"secret" env:"JWT_SECRET"`
-		Issuer            string        `env-default:"go-clean-api" yaml:"issuer" env:"JWT_ISSUER"`
-		Audience          string        `env-default:"go-clean-api-client" yaml:"audience" env:"JWT_AUDIENCE"`
+		Issuer            string        `env-default:"aegis-api" yaml:"issuer" env:"JWT_ISSUER"`
+		Audience          string        `env-default:"aegis-api-client" yaml:"audience" env:"JWT_AUDIENCE"`
 		AccessExpiration  time.Duration `env-required:"true" yaml:"access_expiration" env:"JWT_ACCESS_EXPIRATION"`
 		RefreshExpiration time.Duration `env-required:"true" yaml:"refresh_expiration" env:"JWT_REFRESH_EXPIRATION"`
 	}

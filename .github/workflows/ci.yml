@@ -106,7 +106,7 @@ jobs:
       - name: Prepare CI-only runtime configuration
         run: |
           cat > .env <<'EOF'
-          APP_NAME=go-clean-api
+          APP_NAME=aegis-api
           APP_VERSION=ci
           APP_ENV=local
           LOG_LEVEL=info
@@ -114,7 +114,7 @@ jobs:
           HTTP_READ_TIMEOUT=10s
           HTTP_WRITE_TIMEOUT=15s
           HTTP_SHUTDOWN_TIMEOUT=10s
-          DATABASE_URL=postgres://postgres:postgres@localhost:5432/clean_db?sslmode=disable
+          DATABASE_URL=postgres://postgres:postgres@localhost:5432/aegis_db?sslmode=disable
           REDIS_URL=redis://localhost:6379/0
           JWT_SECRET=ci-only-runtime-secret-with-more-than-32-bytes
           JWT_ACCESS_EXPIRATION=5m
@@ -146,7 +146,7 @@ jobs:
             if curl -fsS http://127.0.0.1:8080/health >/dev/null; then
               exit 0
             fi
-            if [ "$(docker inspect --format '{{.State.Status}}' clean-api 2>/dev/null || true)" = "exited" ]; then
+            if [ "$(docker inspect --format '{{.State.Status}}' aegis-api 2>/dev/null || true)" = "exited" ]; then
               break
             fi
             sleep 2
