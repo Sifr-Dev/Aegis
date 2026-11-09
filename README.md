@@ -16,9 +16,9 @@
 
 </div>
 
-> Aegis (formerly `mizan`) is a complete authentication surface: chi handlers, use
-> cases, sqlc repositories, Redis-backed session families, and a Vite frontend
-> that keeps the refresh token out of JavaScript.
+> Aegis is a complete authentication surface: chi handlers, use cases, sqlc
+> repositories, Redis-backed session families, and a Vite frontend that keeps the
+> refresh token out of JavaScript.
 
 ## What it is
 
@@ -29,10 +29,9 @@ JWT) — and the frontend consumes a documented OpenAPI contract. It is a real
 implementation with a deliberately small operational surface: the claims below
 describe this repository, not a hypothetical deployment.
 
-The module path (`github.com/Sifr-Dev/mizan`) and the `go-clean-api` app name are
-unchanged so imports and container identifiers keep working. The product name is
-Aegis, the repository is `Sifr-Dev/Aegis` (the former `mizan` URL redirects),
-and the browser UI and page title say Aegis.
+The Go module path is `github.com/Sifr-Dev/Aegis`, the service name is
+`aegis-api`, and the repository is `Sifr-Dev/Aegis`. The browser UI and page
+title say Aegis.
 
 ## Current capabilities
 
@@ -156,7 +155,7 @@ cd frontend && npm test && npm run build && npm run test:e2e
 Service-backed integration suite (needs PostgreSQL and Redis):
 
 ```sh
-GO_DB_INTEGRATION_DATABASE_URL='postgres://postgres:...@localhost:5432/mizan_test?sslmode=disable' \
+GO_DB_INTEGRATION_DATABASE_URL='postgres://postgres:...@localhost:5432/aegis_test?sslmode=disable' \
 GO_DB_INTEGRATION_REDIS_URL='redis://localhost:6379/0' \
 go test -race -count=1 ./internal/integration
 ```

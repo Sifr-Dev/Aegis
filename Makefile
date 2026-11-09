@@ -2,7 +2,7 @@
         migrate-up migrate-down migrate-create sqlc docker-up docker-down docker-logs clean \
         frontend-dev frontend-test frontend-build frontend-install dev backend provision-admin
 
-APP_NAME=go-clean-api
+APP_NAME=aegis-api
 BUILD_DIR=./build
 
 # Load local environment values for migration and runtime targets when present.

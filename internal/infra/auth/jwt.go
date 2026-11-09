@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	DefaultIssuer   = "go-clean-api"
-	DefaultAudience = "go-clean-api-client"
+	DefaultIssuer   = "aegis-api"
+	DefaultAudience = "aegis-api-client"
 )
 
 var (
