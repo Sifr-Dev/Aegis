@@ -160,8 +160,8 @@ GO_DB_INTEGRATION_REDIS_URL='redis://localhost:6379/0' \
 go test -race -count=1 ./internal/integration
 ```
 
-Observed on this machine (2025-03-13; Go 1.27.4, Node 26.13.1, PostgreSQL 16.16,
-Valkey 8, AMD Ryzen 7 7435HS, Linux 7.3.4):
+Observed on this machine (2025-03-13; Go 1.27.4, Node 26.13.1, PostgreSQL 18.7,
+Valkey 9.2.1, AMD Ryzen 7 7435HS, Linux 7.3.4):
 
 ```text
 go test -race ./...
@@ -170,10 +170,10 @@ go test -race ./...
   59 unit tests passed, 6 integration tests skipped without service URLs
 
 GO_DB_INTEGRATION_* go test -race ./internal/integration
-  ok  6 integration tests passed against real PostgreSQL 16 and Valkey 8
+  ok  6 integration tests passed against real PostgreSQL 18 and Valkey 9
 
 frontend: npm test -> 10 passed, 0 failed
-frontend: npm run build -> 1937 modules, dist/assets index-D-Vye4Vm.js 399.19 kB (128.48 kB gzip)
+frontend: npm run build -> 1937 modules, dist/assets index-BWcxXpxC.js 399.19 kB (128.48 kB gzip)
 frontend: npm run test:e2e -> 1 passed (login, dashboard, logout)
 ```
 
