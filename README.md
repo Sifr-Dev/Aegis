@@ -14,6 +14,10 @@
   <img alt="CI" src="https://github.com/Sifr-Dev/Aegis/actions/workflows/ci.yml/badge.svg">
 </p>
 
+<p>
+  <strong>English</strong> | <a href="README.ar.md">العربية</a>
+</p>
+
 </div>
 
 > Aegis is a complete authentication surface: chi handlers, use cases, sqlc
@@ -238,3 +242,13 @@ contain no tests; that is reported rather than rounded up.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+<p align="center">
+  <img src="assets/negative-mark.svg" alt="Negative" width="28">
+  <br>
+  Part of the <strong>Negative</strong> portfolio.
+  <br>
+  <strong>English</strong> | <a href="README.ar.md">العربية</a>
+</p>
