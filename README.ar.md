@@ -72,7 +72,7 @@ cp .env.example .env
 اضبط `JWT_SECRET` على قيمة فريدة لا تقل عن 32 بايت (`openssl rand -hex 32`)؛ الملف النموذجي يتركه فارغًا عن قصد. ثم:
 
 ```sh
-docker compose up -d --build api      # PostgreSQL وRedis والترحيلات والواجهة
+docker compose up -d --build api      # PostgreSQL, Redis, migrations, API
 ```
 
 تستمع الخدمة على `http://localhost:8080` وتقدّم الواجهة الأمامية المبنية. ولحلقة تطوير على المضيف:
@@ -80,7 +80,7 @@ docker compose up -d --build api      # PostgreSQL وRedis والترحيلات 
 ```sh
 docker compose up -d postgres redis
 make migrate-up
-make run          # خادم Vite التطويري على :3000 يمرّر /api إلى الواجهة الخلفية
+make run          # Vite dev server on :3000 proxies /api to the API
 ```
 
 أنشئ أول مسؤول صراحةً:
