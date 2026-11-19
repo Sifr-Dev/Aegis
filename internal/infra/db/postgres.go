@@ -19,11 +19,7 @@ func NewPostgresPool(ctx context.Context, cfg *config.Config) (*pgxpool.Pool, er
 		return nil, fmt.Errorf("unable to parse database url: %w", err)
 	}
 
-	// Apply connection pool settings
-	poolCfg.MaxConns = cfg.DB.MaxConns
-	poolCfg.MinConns = cfg.DB.MinConns
-	poolCfg.MaxConnIdleTime = cfg.DB.MaxConnIdleTime
-	poolCfg.MaxConnLifetime = cfg.DB.MaxConnLifeTime
+	applyPoolConfig(poolCfg, cfg)
 
 	// Set connection timeouts
 	poolCfg.ConnConfig.ConnectTimeout = 5 * time.Second
@@ -48,4 +44,22 @@ func NewPostgresPool(ctx context.Context, cfg *config.Config) (*pgxpool.Pool, er
 	)
 
 	return dbPool, nil
+}
+
+// applyPoolConfig copies explicit pool settings onto a parsed pgxpool config.
+// A zero value means "keep the pgxpool default", so callers that build a
+// partial config (the administrator command does) still get a usable pool.
+func applyPoolConfig(poolCfg *pgxpool.Config, cfg *config.Config) {
+	if cfg.DB.MaxConns > 0 {
+		poolCfg.MaxConns = cfg.DB.MaxConns
+	}
+	if cfg.DB.MinConns > 0 {
+		poolCfg.MinConns = cfg.DB.MinConns
+	}
+	if cfg.DB.MaxConnIdleTime > 0 {
+		poolCfg.MaxConnIdleTime = cfg.DB.MaxConnIdleTime
+	}
+	if cfg.DB.MaxConnLifeTime > 0 {
+		poolCfg.MaxConnLifetime = cfg.DB.MaxConnLifeTime
+	}
 }
