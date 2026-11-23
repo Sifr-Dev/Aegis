@@ -7,7 +7,7 @@
 <p>
   <img alt="Go 1.26.3" src="https://img.shields.io/badge/GO-1.26.3-00ADD8?style=for-the-badge&logo=go&logoColor=white&labelColor=05070a">
   <img alt="React 18" src="https://img.shields.io/badge/REACT-18-61DAFB?style=for-the-badge&logo=react&logoColor=white&labelColor=05070a">
-  <img alt="Tests: 65 Go + 11 frontend" src="https://img.shields.io/badge/TESTS-65_GO_%2B_11_FRONTEND-39c5cf?style=for-the-badge&labelColor=05070a">
+  <img alt="Tests: 68 Go + 10 frontend" src="https://img.shields.io/badge/TESTS-68_GO_%2B_10_FRONTEND-39c5cf?style=for-the-badge&labelColor=05070a">
   <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=05070a">
   <img alt="CI" src="https://github.com/Sifr-Dev/Aegis/actions/workflows/ci.yml/badge.svg">
 </p>
@@ -18,273 +18,193 @@
 
 </div>
 
-واجهة REST بلغة Go للتسجيل وتسجيل الدخول والمهام الخاصة بكل مستخدم، مع عميل
-React. تدوّر الجلسات رموز التحديث وتُلغي عائلة الجلسة كلها إذا أُعيد استخدام رمز
-قديم. يبقى رمز التحديث بعيدًا عن JavaScript (في ملف تعريف ارتباط فقط).
+أيجيس خدمة REST مكتوبة بلغة Go مع عميل React لإدارة الحسابات وتسجيل الدخول
+والمهام الفردية وإشراف المسؤولين. وهي نموذج عامل للجوانب التي يسهل الخطأ فيها في
+المصادقة: رموز JWT مقيّدة بالغرض، وعائلات جلسات محفوظة في Redis، وتدوير رمز
+تحديث لمرة واحدة مع إبطال عند إعادة الاستخدام، وملف تعريف ارتباط HttpOnly،
+وحدود صريحة لـ CORS والوكيل الموثوق، وعميل متصفح يبقي رمز الوصول خارج التخزين.
+تستهدف مهندسي الخلفية الذين يريدون خدمة صغيرة يمكن قراءتها من طرف إلى طرف قبل
+تكييف شكلها لمنتجهم. ليست مزود هوية، ولم تخضع لتدقيق أمني.
 
-يتطلب Docker مع Compose لتشغيل البدء السريع، وGo 1.26 وNode 22 أو أحدث للبناء
-على المضيف. لا تتضمن التحقق بالبريد ولا استعادة كلمة المرور ولا المصادقة متعددة
-العوامل، ولم تخضع لتدقيق أمني. اقرأ قسم الحدود قبل استخدام أي جزء منها.
+## التثبيت
 
-## ما هو Aegis
+```sh
+go install github.com/Sifr-Dev/Aegis@latest
+```
 
-Aegis واجهة REST مكتوبة بـ Go مع عميل React/TypeScript للتسجيل وتسجيل الدخول وملكية المهام وإدارة صريحة للمسؤولين. الخلفية متعددة الطبقات (التسليم عبر chi، وحالات الاستخدام، وواجهات النطاق، والبنية التحتية pgx/sqlc وRedis وJWT)، والواجهة تستهلك عقد OpenAPI موثّقًا.
+يثبّت الأمر الخدمة باسم `Aegis` داخل `$(go env GOPATH)/bin`. اسم الخدمة في
+السجلات وفي ادعاءات JWT هو `aegis-api`. أمر إنشاء المسؤول حزمة منفصلة:
 
-مسار وحدة Go هو `github.com/Sifr-Dev/Aegis`، واسم الخدمة `aegis-api`، والمستودع `Sifr-Dev/Aegis`. وتُظهر واجهة المتصفح وعنوان الصفحة اسم Aegis.
+```sh
+go install github.com/Sifr-Dev/Aegis/cmd/admin@latest
+```
 
-## الإمكانات الحالية
+تحتاج أيجيس إلى PostgreSQL وRedis وإعداد بيئة صالح قبل أن تبدأ. يوفّر البدء
+السريع أدناه الثلاثة.
 
-### المصادقة والجلسات
+## الواجهة الأمامية
 
-- **التسجيل وتسجيل الدخول والتحديث والخروج** مع تطبيع البريد الإلكتروني (إزالة الفراغات وتحويله إلى أحرف صغيرة) وفهرس تفريد للبريد المطبَّع أُضيف في الترحيل `000004_normalize_user_identity` (`internal/usecase/`، `migrations/`).
-- **رموز JWT مقيّدة بالغرض**: HS256 فقط، مع `token_use` و`sid` و`jti` والمُصدر والجمهور والموضوع و`iat` و`nbf` و`exp`؛ ورمز التحديث يُرفض في المسارات المحمية (`internal/infra/auth/`؛ `auth_test.go`).
-- **عائلات رموز مدعومة بجلسات Redis**: يخزّن Redis معرّفات JTI الحالية للوصول والتحديث في كل عائلة، فلا يمكن استبدال JTI داخل العائلة (`internal/infra/auth/`، `internal/repository/`).
-- **دوران محدود لرمز التحديث**: يستهلك الدوران JTI الحالي ذريًا، ويحافظ على الانتهاء المطلق للعائلة، ويُصدر دور قاعدة البيانات الحالي؛ وإعادة استخدام رمز مستهلك تُبطل العائلة اللاحقة، والخروج يُبطل العائلة (`internal/usecase/`؛ `usecase_test.go`).
-- **حدود تخزين المتصفح**: رمز التحديث ملف تعريف ارتباط HttpOnly مقصور على المضيف، وSameSite، ولا يظهر في JSON ولا لـ JavaScript؛ ورمز الوصول يقيم في الذاكرة فقط ويُستعاد عبر ملف التحديث عند إعادة التحميل، وتتشارك الطلبات المتزامنة عملية تحديث واحدة بين التبويبات عبر Web Locks و`BroadcastChannel` (`frontend/src/api/session.ts`؛ 10 اختبارات Node).
-- **سياسة أصل ملف الارتباط**: يتحقق التحديث والخروج من `Origin` مقابل قائمة CORS الدقيقة أو مضيف الطلب؛ ويشترط `SameSite=None` وجود `Secure` وOrigin صريح (`internal/delivery/handler/cookie_origin.go`؛ اختبارات المعالجات).
-- **توفير صريح لحساب المسؤول**: لا يُنشئ بدء التشغيل حسابًا ولا يرقّيه أبدًا؛ و`cmd/admin` ينشئ حسابًا فقط عندما لا يكون البريد المطبَّع موجودًا (`cmd/admin/main.go`).
-- **تفويض بالدور الحالي**: مسارات المسؤول تحلّ الدور من قاعدة البيانات في كل طلب بدل الثقة بادعاء داخل الرمز (`internal/delivery/handler/middleware/auth.go`).
+عميل React تطبيق Vite داخل `frontend/`. ابنِه من المصدر:
 
-### معالجة الطلبات
+```sh
+cd frontend
+npm ci --ignore-scripts
+npm run build
+```
 
-- **CORS صريح** من `CORS_ALLOWED_ORIGINS`: تُرفض أحرف البدل ومعلومات المستخدم والمسارات والاستعلامات والأجزاء؛ ويُشترط HTTPS في الإنتاج؛ ولا تُثبَّت الوسيطة عند قائمة سماح فارغة (`router.go`، `middleware_test.go`).
-- **JSON محدود**: يُشترط `Content-Type: application/json`، وتُرفض الحقول غير المعروفة وJSON الزائد، ويُطبَّق `REQUEST_MAX_BODY_BYTES` (`handler_test.go`).
-- **تحديد المعدل**: زيادة وانتهاء ذريان عبر سكربت Lua في Redis، ومدة صلاحية حقيقية في ترويسات الحد، ونطاق منفصل للمصادقة، وتخطٍّ لطلب الفحص المسبق، وفشل مغلق افتراضيًا (`internal/delivery/handler/middleware/ratelimit.go`).
-- **حد الوكيل الموثوق**: تُتجاهل ترويسات التمرير ما لم يكن النظير داخل `TRUSTED_PROXY_CIDRS`؛ وتُقيَّم السلاسل من اليمين إلى اليسار؛ ولا يُستخدم `X-Real-IP` كبديل أبدًا (`middleware/clientip.go`؛ `middleware_test.go`).
-- **عمليات CRUD للمهام ومسارات المسؤول** تحت `/api/v1`، موثّقة في `docs/openapi.yaml` (`task_handler.go`، `admin_handler.go`).
-- **نقطة فحص صحة وإغلاق رشيق** في `cmd/api/main.go`.
+الناتج هو `frontend/dist`. يقدّم الملف التنفيذي لـ Go هذا الدليل عندما يكون
+موجودًا تحت دليل العمل، مع رجوع إلى `index.html` لمسارات العميل. شغّل `Aegis`
+من جذر المستودع بعد بناء الواجهة:
 
-### سطح التحقق
+```sh
+cd /path/to/Aegis
+Aegis
+```
 
-- **59 اختبار وحدة Go** إضافةً إلى **6 اختبارات تكامل بخدمات حقيقية** (65 إجمالًا، `go test ./...`).
-- **10 اختبارات للواجهة** عبر مشغّل اختبارات Node (`npm test`).
-- **اختبار Playwright واحد** من طرف إلى طرف: تسجيل الدخول ← لوحة محمية ← الخروج (`frontend/e2e/auth.spec.mjs`).
-- **أربع وظائف CI**: تنسيق Go وvet وrace والبناء؛ تكامل PostgreSQL وRedis مع الترحيلات وكشف انحراف sqlc؛ بناء الحاوية واختبار تشغيل دخاني؛ اختبار الواجهة وبناؤها وتدقيق التبعيات واختبار المتصفح.
+إذا غاب `frontend/dist` يبدأ الملف التنفيذي بواجهة برمجية فقط. الأصول ليست
+مضمّنة داخل الملف التنفيذي، لذلك يحتاج نقل الملف إلى مضيف آخر إلى نقل شجرة
+`frontend/dist` أو بنائها بجانب دليل العمل. أثناء التطوير يقدّم `npm run dev`
+العميل على المنفذ 3000 ويمرّر `/api` و`/health` إلى الواجهة البرمجية على
+المنفذ 8080.
 
 ## المتطلبات
 
-- Docker مع Compose، للحزمة الكاملة والبدء السريع أدناه.
-- Go 1.26 للبناء على المضيف.
-- Node 22 أو أحدث للواجهة.
+- Go 1.26 أو أحدث.
+- Node 22 أو أحدث للواجهة الأمامية.
+- PostgreSQL 14 أو أحدث.
+- Redis 7 أو أحدث.
+- أداة `migrate` من golang-migrate لتطبيق المخطط.
+
+Docker وDocker Compose اختياريان. يستخدم البدء السريع حاويتين عبر `docker run`
+لقاعدة البيانات وRedis، ثم يشغّل الواجهة البرمجية على المضيف.
 
 ## البدء السريع
+
+نُفِّذت الأوامر التالية على PostgreSQL 17 وRedis 7 على Linux. تستمع الواجهة
+البرمجية في هذا المثال إلى المنفذ 18091 لتجنّب خدمة أخرى تشغل المنفذ 8080.
+غيّر `HTTP_PORT` والروابط معًا إذا اخترت منفذًا آخر.
 
 ```sh
 git clone https://github.com/Sifr-Dev/Aegis.git
 cd Aegis
-cp .env.example .env
+
+docker run -d --name aegis-postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=aegis_db \
+  -p 127.0.0.1:55432:5432 \
+  postgres:17-alpine
+
+docker run -d --name aegis-redis \
+  -p 127.0.0.1:56379:6379 \
+  redis:7-alpine
+
+migrate -path migrations \
+  -database 'postgres://postgres:postgres@127.0.0.1:55432/aegis_db?sslmode=disable' up
+
+cd frontend
+npm ci --ignore-scripts
+npm run build
+cd ..
+
+export APP_NAME=aegis-api
+export APP_VERSION=0.1.0
+export APP_ENV=local
+export LOG_LEVEL=info
+export HTTP_PORT=18091
+export HTTP_READ_TIMEOUT=10s
+export HTTP_WRITE_TIMEOUT=15s
+export HTTP_SHUTDOWN_TIMEOUT=10s
+export DATABASE_URL='postgres://postgres:postgres@127.0.0.1:55432/aegis_db?sslmode=disable'
+export REDIS_URL='redis://127.0.0.1:56379/0'
+export JWT_SECRET='quickstart-secret-with-at-least-32-bytes'
+export JWT_ISSUER=aegis-api
+export JWT_AUDIENCE=aegis-api-client
+export JWT_ACCESS_EXPIRATION=15m
+export JWT_REFRESH_EXPIRATION=168h
+export CORS_ALLOWED_ORIGINS='http://localhost:3000,http://localhost:5173'
+export RATE_LIMIT_MAX_REQUESTS=100
+export RATE_LIMIT_WINDOW=1m
+export RATE_LIMIT_FAIL_OPEN=false
+export RATE_LIMIT_SCOPE=api
+export REQUEST_MAX_BODY_BYTES=1048576
+export AUTH_COOKIE_NAME=refresh_token
+export AUTH_COOKIE_PATH=/api/v1/auth
+export AUTH_COOKIE_SECURE=false
+export AUTH_COOKIE_SAME_SITE=strict
+
+go install .
+Aegis
 ```
 
-اضبط `JWT_SECRET` على قيمة فريدة لا تقل عن 32 بايت (`openssl rand -hex 32`)؛ الملف النموذجي يتركه فارغًا عن قصد. ثم:
+يثبّت `go install .` الملف التنفيذي نفسه من نسخة المستودع. إذا لم يكن
+`$(go env GOPATH)/bin` داخل `PATH`، شغّل `$(go env GOPATH)/bin/Aegis` بدلًا من
+ذلك.
+
+في طرفية ثانية، سجّل مستخدمًا ثم استدعِ مسارًا محميًا:
 
 ```sh
-docker compose up -d --build api      # PostgreSQL, Redis, migrations, API
+curl -s -c cookies.txt -X POST http://127.0.0.1:18091/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Quick Start","email":"quickstart@example.com","password":"secret123"}'
+
+TOKEN=$(curl -s -X POST http://127.0.0.1:18091/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"quickstart@example.com","password":"secret123"}' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["access_token"])')
+
+curl -s -X POST http://127.0.0.1:18091/api/v1/tasks \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Ship Aegis docs"}'
+
+curl -s http://127.0.0.1:18091/api/v1/tasks -H "Authorization: Bearer $TOKEN"
 ```
 
-تستمع الخدمة على `http://localhost:8080` وتقدّم الواجهة الأمامية المبنية. ولحلقة تطوير على المضيف:
+رمز الوصول في `data.access_token`. لا يظهر رمز التحديث في جسم JSON، بل هو ملف
+تعريف الارتباط HttpOnly المحفوظ في `cookies.txt`. يستبدل
+`POST /api/v1/auth/refresh` ملف الارتباط دون تمديد الانتهاء المطلق لعائلة
+الجلسة.
+
+أنشئ مسؤولًا صراحةً. لا ينشئ بدء التشغيل حسابًا ولا يرقّي حسابًا موجودًا:
 
 ```sh
-docker compose up -d postgres redis
-make migrate-up
-make run          # Vite dev server on :3000 proxies /api to the API
-```
-
-أنشئ أول مسؤول صراحةً:
-
-```sh
-ADMIN_EMAIL=owner@example.com \
-ADMIN_PASSWORD='use-a-unique-password-of-at-least-12-bytes' \
+DATABASE_URL='postgres://postgres:postgres@127.0.0.1:55432/aegis_db?sslmode=disable' \
+ADMIN_EMAIL='owner@example.com' \
+ADMIN_PASSWORD='admin-password-123' \
 ADMIN_NAME='Owner' \
 go run ./cmd/admin
 ```
 
-سجّل مستخدمًا ثم استدعِ مسارًا محميًا:
-
-```sh
-curl -i -X POST http://localhost:8080/api/v1/auth/register \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"John Doe","email":"john@example.com","password":"secret123"}'
-
-curl -i -c cookies.txt -X POST http://localhost:8080/api/v1/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"john@example.com","password":"secret123"}'
-```
-
-رمز الوصول في `data.access_token`، وجلسة التحديث هي ملف تعريف ارتباط HttpOnly. يستبدل `POST /api/v1/auth/refresh` ملف الارتباط دون تمديد الانتهاء المطلق للعائلة.
+عقد HTTP الكامل في [`docs/openapi.yaml`](docs/openapi.yaml). تخطيط الحزم ومسار
+الطلب ونموذج الحالة في [`docs/architecture.md`](docs/architecture.md).
 
 ## التحقق
 
 ```sh
-make fmt-check
-make vet
-make test                       # go test -race -coverprofile=coverage.out ./...
-go build ./cmd/...
-cd frontend && npm test && npm run build && npm run test:e2e
+go test ./...
+go vet ./...
+cd frontend && npm test && npm run build
 ```
 
-مجموعة التكامل التي تحتاج خدمات:
-
-```sh
-GO_DB_INTEGRATION_DATABASE_URL='postgres://postgres:...@localhost:5432/aegis_test?sslmode=disable' \
-GO_DB_INTEGRATION_REDIS_URL='redis://localhost:6379/0' \
-go test -race -count=1 ./internal/integration
-```
-
-```text
-gofmt + go vet                   نجاح
-go test -race ./...              نجاح جميع الحزم؛ 59 اختبار وحدة
-                                 6 اختبارات تكامل متخطاة لغياب متغيّرات الخدمات
-go build ./cmd/...               نجاح
-cd frontend && npm test          10 ناجحة، 0 فاشلة
-npm run build                    1937 وحدة، index-BWcxXpxC.js بحجم 399.19 kB
-                                 (128.48 kB بعد gzip)
-```
-
-تعمل مهمة الحاوية و`npm audit` في CI. بلغت التغطية الإجمالية للتعليمات 44.2% لأن `cmd/*` و`internal/domain` و`internal/infra/db` و`internal/repository` والشيفرة المولَّدة بلا اختبارات؛ وهذا مُبلَّغ عنه لا مُقرَّب.
-
-## الاستخدام
-
-- `/login` و`/register` للدخول وإنشاء الحساب.
-- `/` لوحة تعرض إحصاءات المهام وأحدثها.
-- `/tasks` لإدارة المهام: العنوان والوصف والحالة (`pending` أو `in_progress` أو `completed`) وتاريخ الاستحقاق.
-- `/profile` لبيانات الحساب الحالي.
-- `/god-eye` لوحة المسؤول: قائمة المستخدمين ومهامهم وترقية مستخدم إلى مسؤول؛ تظهر في التنقل للمسؤول فقط، وتفرض الواجهة الخلفية الدور من قاعدة البيانات.
-
-## البنية والتنفيذ
-
-```text
-┌─────────────────────────────────────────────────────┐
-│ التسليم       معالجات chi، الوسائط، CORS، JSON       │
-├─────────────────────────────────────────────────────┤
-│ حالات الاستخدام  خدمات المستخدم والمهمة والمسؤول     │
-├─────────────────────────────────────────────────────┤
-│ النطاق        الكيانات وDTOs وواجهات المستودعات      │
-├─────────────────────────────────────────────────────┤
-│ البنية التحتية  pgx/sqlc، جلسات Redis، JWT           │
-└─────────────────────────────────────────────────────┘
-```
-
-| المسار | المسؤولية |
-|---|---|
-| `cmd/api/` | جذر التركيب ودورة حياة الخادم |
-| `cmd/admin/` | توفير صريح للمسؤول دون ترقية تلقائية |
-| `config/` | تحليل متغيّرات البيئة والتحقق منها |
-| `internal/delivery/handler/` | المعالجات والموجّه والوسائط والردود |
-| `internal/usecase/` | خدمات التطبيق |
-| `internal/domain/` | الكيانات وDTOs والأخطاء والواجهات |
-| `internal/infra/auth/` | مدير JWT ومخازن الجلسات |
-| `internal/repository/` | محوّلات مدعومة بـ sqlc |
-| `migrations/`, `sqlc/queries/` | المخطط ومصدر الاستعلامات |
-| `frontend/` | عميل React/TypeScript واختبار Playwright |
-| `docs/openapi.yaml` | عقد HTTP |
-
-## الإعداد
-
-تُقرأ القيم من متغيّرات البيئة، ويمكن لملف `.env` المحلي أن يملأ القيم الناقصة في بيئة غير إنتاجية فقط. المتغيّرات المحقونة تتقدّم على الملف، وعمليات الإنتاج لا تقرأ `.env`.
-
-| المتغيّر | الافتراضي | الغرض |
-|---|---|---|
-| `APP_NAME` | مطلوب | اسم التطبيق (`aegis-api`) |
-| `APP_VERSION` | مطلوب | إصدار التطبيق |
-| `APP_ENV` | مطلوب | `local` أو `dev` أو `prod` |
-| `LOG_LEVEL` | مطلوب | `debug`, `info`, `warn`, `error` |
-| `HTTP_PORT` | مطلوب | منفذ HTTP (`8080`) |
-| `HTTP_READ_TIMEOUT` | مطلوب | مهلة القراءة |
-| `HTTP_WRITE_TIMEOUT` | مطلوب | مهلة الكتابة |
-| `HTTP_SHUTDOWN_TIMEOUT` | مطلوب | مهلة الإغلاق الرشيق |
-| `DATABASE_URL` | مطلوب | اتصال PostgreSQL |
-| `DB_MAX_CONNS` | `10` | أقصى اتصالات قاعدة البيانات |
-| `DB_MIN_CONNS` | `2` | أدنى اتصالات قاعدة البيانات |
-| `DB_MAX_CONN_IDLE_TIME` | `15m` | أقصى زمن خمول للاتصال |
-| `DB_MAX_CONN_LIFETIME` | `1h` | أقصى عمر للاتصال |
-| `REDIS_URL` | مطلوب | اتصال Redis |
-| `JWT_SECRET` | مطلوب | سر HS256، 32 بايت على الأقل |
-| `JWT_ISSUER` | `aegis-api` | مُصدر الرمز |
-| `JWT_AUDIENCE` | `aegis-api-client` | جمهور الرمز |
-| `JWT_ACCESS_EXPIRATION` | مطلوب | عمر رمز الوصول |
-| `JWT_REFRESH_EXPIRATION` | مطلوب | الانتهاء المطلق لعائلة التحديث |
-| `CORS_ALLOWED_ORIGINS` | فارغ | قائمة أصول مفصولة بفواصل؛ فارغة تعني same-origin فقط |
-| `RATE_LIMIT_MAX_REQUESTS` | `100` | أقصى طلبات في النافذة |
-| `RATE_LIMIT_WINDOW` | `1m` | نافذة الحد |
-| `RATE_LIMIT_FAIL_OPEN` | `false` | سلوك عند تعذّر Redis |
-| `RATE_LIMIT_SCOPE` | `api` | نطاق مفاتيح الحد |
-| `TRUSTED_PROXY_CIDRS` | فارغ | وكلاء موثوقون لترويسات التمرير |
-| `REQUEST_MAX_BODY_BYTES` | `1048576` | حد جسم الطلب |
-| `AUTH_COOKIE_NAME` | `refresh_token` | اسم ملف ارتباط التحديث |
-| `AUTH_COOKIE_PATH` | `/api/v1/auth` | مسار ملف الارتباط |
-| `AUTH_COOKIE_SECURE` | `false` | اشتراط HTTPS |
-| `AUTH_COOKIE_SAME_SITE` | `strict` | سياسة SameSite |
-| `ADMIN_EMAIL` | مطلوب لـ `cmd/admin` | بريد المسؤول الجديد |
-| `ADMIN_PASSWORD` | مطلوب لـ `cmd/admin` | كلمة مرور 12 بايت على الأقل وحتى 72 بايت |
-| `ADMIN_NAME` | `Administrator` | اسم المسؤول |
-
-قيود التحقق: `JWT_SECRET` لا يقل عن 32 بايت ولا يساوي القيمة النموذجية، و`JWT_REFRESH_EXPIRATION` أطول من `JWT_ACCESS_EXPIRATION`، وقيم الحد والجسم موجبة، وكلمة مرور المسؤول بين 12 و72 بايت، والاسم حتى 100 محرف، والبريد حتى 255 محرفًا.
-
-## مرجع الواجهة البرمجية
-
-كل الردود تغلّف الحمولة في `{"success": true, "data": ...}` أو `{"success": false, "error": "..."}`.
-
-| الطريقة والمسار | المصادقة | الوصف |
-|---|---|---|
-| `GET /health` | لا | فحص الصحة، خارج نطاق تحديد المعدل |
-| `POST /api/v1/auth/register` | لا | إنشاء حساب وضبط ملف التحديث |
-| `POST /api/v1/auth/login` | لا | تسجيل الدخول وإرجاع رمز الوصول |
-| `POST /api/v1/auth/refresh` | ملف التحديث | تدوير الجلسة مرة واحدة |
-| `POST /api/v1/auth/logout` | ملف التحديث | إبطال العائلة ومسح الملف |
-| `GET /api/v1/users/me` | Bearer | ملف المستخدم الحالي |
-| `GET /api/v1/tasks` | Bearer | مهام المستخدم الحالي |
-| `POST /api/v1/tasks` | Bearer | إنشاء مهمة |
-| `GET /api/v1/tasks/{taskID}` | Bearer | قراءة مهمة مملوكة |
-| `PUT /api/v1/tasks/{taskID}` | Bearer | تحديث مهمة مملوكة |
-| `DELETE /api/v1/tasks/{taskID}` | Bearer | حذف مهمة مملوكة |
-| `GET /api/v1/admin/users` | Bearer + دور مسؤول | سرد المستخدمين |
-| `GET /api/v1/admin/tasks` | Bearer + دور مسؤول | سرد كل المهام |
-| `GET /api/v1/admin/users/{userID}/tasks` | Bearer + دور مسؤول | مهام مستخدم محدّد |
-| `PUT /api/v1/admin/users/{userID}/promote` | Bearer + دور مسؤول | ترقية مستخدم إلى مسؤول |
-
-المخطط الكامل للحقول والرموز في [docs/openapi.yaml](docs/openapi.yaml)، والشرح العربي التفصيلي في [docs/ar/README.md](docs/ar/README.md).
-
-## استكشاف الأخطاء
-
-- **`JWT_SECRET must be at least 32 bytes`**: ولّد قيمة عبر `openssl rand -hex 32` وضعها في البيئة أو `.env` المحلي. القيمة النموذجية مرفوضة صراحةً.
-- **401 عند `refresh`**: ملف التحديث غائب أو منتهٍ أو سبق تدويره. إعادة استخدام رمز مستهلك تُبطل العائلة اللاحقة عمدًا، فسجّل الدخول من جديد.
-- **403 عند `refresh` أو `logout`**: الـ`Origin` ليس في قائمة CORS الدقيقة ولا يطابق مضيف الطلب، أو أن `SameSite=None` مستخدم دون `Secure` وOrigin صريح.
-- **429**: تجاوز حد النافذة الثابتة. و**503**: تعذّر الوصول إلى Redis مع `RATE_LIMIT_FAIL_OPEN=false`، وهو الافتراضي المغلق.
-- **415 أو 400 على JSON**: يجب إرسال `Content-Type: application/json`، ورفض الحقول غير المعروفة وJSON الزائد مقصود.
-- **413**: تجاوز `REQUEST_MAX_BODY_BYTES`.
-- **403 على مسارات المسؤول**: الدور يُقرأ من قاعدة البيانات في كل طلب؛ رقِّ الحساب عبر `cmd/admin` أو مسار الترقية، ولا تعتمد على ادعاء داخل الرمز.
-- **فشل الترحيلات**: تأكد من `DATABASE_URL` ومن تثبيت `migrate`، ثم `make migrate-up`. تراجع الترحيل `000004` يُسقط الفهرس والقيد لكنه لا يعيد بناء قيم البريد أو الدور السابقة.
-- **الواجهة لا تصل إلى `/api`**: خادم Vite على `:3000` يمرّر الطلبات إلى الواجهة الخلفية؛ شغّل الاثنين عبر `make dev` أو استخدم `npm run dev` مع `go run ./cmd/api`.
-- **اختبارات التكامل متخطاة**: هذا متوقع دون `GO_DB_INTEGRATION_DATABASE_URL` و`GO_DB_INTEGRATION_REDIS_URL`.
-- **`make lint` يفشل**: يتطلب `golangci-lint` مثبّتًا بشكل منفصل؛ CI يستخدم `go vet`.
-
-## الحدود المعروفة
-
-- تنسيق جلسة المتصفح له تغطية وحدة حتمية وتدفّق Playwright واحد بمحاكاة؛ لا يوجد اختبار طرفي حقيقي بمتصفحات متعددة.
-- التحديث والخروج الموثّقان بملف الارتباط يعتمدان على SameSite والتحقق الدقيق من Origin بدل رمز CSRF مزدوج الإرسال. النشر الذي لا يستطيع استخدام ضوابط المتصفح هذه ينبغي أن يضيف رمز CSRF قبل توسيع السياسة.
-- كشف إعادة الاستخدام يُبطل العائلة المتأثرة، لكن لا توجد لوحة مشغّل لأحداث إعادة الاستخدام ولا تدفّق لتغيير كلمة المرور.
-- تراجع الترحيل `000004` يُسقط الفهرس وقيد الدور لكنه لا يستطيع إعادة بناء قيم البريد أو الدور قبل التطبيع.
-- محدّد المعدل عدّاد نافذة ثابتة، وليس خوارزمية نافذة منزلقة.
-- لا تحقق من البريد ولا إعادة تعيين كلمة المرور ولا MFA ولا حذف حساب.
-- `make lint` يحتاج `golangci-lint` مثبّتًا منفصلًا؛ CI يستخدم `go vet`.
+تضم مجموعة Go ‏62 اختبارًا تعمل دون خدمات خارجية و6 اختبارات تكامل تحتاج
+PostgreSQL وRedis. وتضم مجموعة الواجهة الأمامية 10 اختبارات Node. النتائج
+الحالية والتغطية والأجزاء التي لا تغطيها الاختبارات في
+[`docs/verification.md`](docs/verification.md).
 
 ## ما لا يفعله
 
-- تغطية E2E حقيقية بمتصفحات متعددة ووضع رمز CSRF.
-- تدفّقات تغيير كلمة المرور وإعادة تعيينها والتحقق من البريد.
-- تحديد معدل بنافذة منزلقة وميزانيات لكل مسار.
-- سجل تدقيق للمسؤول عن إعادة الاستخدام وتغييرات الدور.
-- واجهة لعرض عائلات التحديث وإبطالها لمالك الحساب.
-- أنواع عميل مولَّدة من OpenAPI بدل الأنواع المكتوبة يدويًا.
-- معيار حمل لمسارات المصادقة والمهام.
+- لا تحقق بالبريد، ولا استعادة كلمة المرور، ولا تغييرها، ولا مصادقة متعددة
+  العوامل، ولا حذف حساب.
+- لا رمز CSRF مزدوج الإرسال. تعتمد مصادقة ملف الارتباط على SameSite والتحقق
+  الدقيق من `Origin`.
+- لا سجل تدقيق للمسؤول عن أحداث إعادة الاستخدام أو تغييرات الدور.
+- لا واجهة لعرض عائلات التحديث أو إبطالها لمالك الحساب.
+- لا OAuth ولا OpenID Connect ولا SAML ولا نموذج متعدد المستأجرين.
+- لا أنواع عميل مولَّدة من OpenAPI، بل أنواع TypeScript مكتوبة يدويًا.
+- لا معيار حمل لمسارات المصادقة والمهام.
+- لا تدقيق أمني. اقرأ [`docs/limits.md`](docs/limits.md) قبل تكييف الخدمة.
 
 ## الترخيص
 
 MIT. راجع [LICENSE](LICENSE).
-
-## روابط
-
-- [English README](README.md)
-- [عقد OpenAPI](docs/openapi.yaml)
-- [المرجع العربي التفصيلي](docs/ar/README.md)
-- [الترخيص](LICENSE)

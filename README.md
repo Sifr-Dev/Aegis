@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Aegis — layered authentication API and React client" width="100%">
+<img src="assets/banner.svg" alt="Aegis: layered authentication API and React client" width="100%">
 
 # Aegis
 
 <p>
   <img alt="Go 1.26.3" src="https://img.shields.io/badge/GO-1.26.3-00ADD8?style=for-the-badge&logo=go&logoColor=white&labelColor=05070a">
   <img alt="React 18" src="https://img.shields.io/badge/REACT-18-61DAFB?style=for-the-badge&logo=react&logoColor=white&labelColor=05070a">
-  <img alt="Tests: 65 Go + 11 frontend" src="https://img.shields.io/badge/TESTS-65_GO_%2B_11_FRONTEND-39c5cf?style=for-the-badge&labelColor=05070a">
+  <img alt="Tests: 68 Go + 10 frontend" src="https://img.shields.io/badge/TESTS-68_GO_%2B_10_FRONTEND-39c5cf?style=for-the-badge&labelColor=05070a">
   <img alt="License MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043?style=for-the-badge&labelColor=05070a">
   <img alt="CI" src="https://github.com/Sifr-Dev/Aegis/actions/workflows/ci.yml/badge.svg">
 </p>
@@ -18,229 +18,198 @@
 
 </div>
 
-A Go REST API for sign-up, login and per-user tasks, with a React client.
-Sessions rotate refresh tokens and revoke a whole session family if an old token
-is reused. The refresh token stays out of JavaScript (cookie only).
+Aegis is a Go REST API and React client for account registration, login, per-user
+tasks and administrator oversight. It is a working reference for the parts of
+authentication that are easy to get wrong: purpose-bound JWTs, Redis-backed
+session families, single-use refresh rotation with reuse revocation, HttpOnly
+refresh cookies, an explicit CORS and trusted-proxy boundary, and a browser
+client that keeps the access token out of storage. It is for backend engineers
+who want a small service they can read end to end before adapting the shape to
+their own product. It is not an identity provider, and it has not had a security
+audit.
 
-Requires Docker with Compose to run the quick start, plus Go 1.26 and Node 22 or
-newer for a host build. It has no email verification, password reset or MFA, and
-it has not had a security audit. Read Limitations before using any of it.
+## Install
 
-## What it is
+```sh
+go install github.com/Sifr-Dev/Aegis@latest
+```
 
-Aegis is a Go REST API plus React/TypeScript client for registration, login,
-task ownership and explicit administrator management. The backend is layered —
-delivery (chi), use cases, domain interfaces, infrastructure (pgx/sqlc, Redis,
-JWT) — and the frontend consumes a documented OpenAPI contract.
+The command installs the API as `Aegis` in `$(go env GOPATH)/bin`. The service
+name reported in logs and JWT claims is `aegis-api`. The explicit administrator
+command is a separate package:
 
-The Go module path is `github.com/Sifr-Dev/Aegis`, the service name is
-`aegis-api`, and the repository is `Sifr-Dev/Aegis`. The browser UI and page
-title say Aegis.
+```sh
+go install github.com/Sifr-Dev/Aegis/cmd/admin@latest
+```
 
-## Current capabilities
+Aegis needs PostgreSQL, Redis and a configured environment before it will start.
+The quick start below supplies all three.
 
-### Authentication and sessions
+## Frontend
 
-- **Registration, login, refresh, logout** with canonicalised (trimmed,
-  lowercased) email input and a unique canonical-email index added by migration
-  `000004_normalize_user_identity` (`internal/usecase/`, `migrations/`).
-- **Purpose-bound JWTs** — HS256 only, with `token_use`, `sid`, `jti`, issuer,
-  audience, subject, `iat`, `nbf` and `exp`; a refresh token is rejected by
-  protected routes (`internal/infra/auth/`; `auth_test.go`).
-- **Session-backed token families** — Redis stores the current access/refresh
-  JTIs per family, so a JTI cannot be substituted inside a family
-  (`internal/infra/auth/`, `internal/repository/`).
-- **Bounded refresh rotation** — rotation atomically consumes the current JTI,
-  preserves the family's absolute expiry and issues the current database role;
-  reuse of a consumed token revokes the successor family, and logout revokes the
-  family (`internal/usecase/`; `usecase_test.go`).
-- **Browser storage boundary** — the refresh token is a host-only, HttpOnly,
-  SameSite cookie, never in JSON and never visible to JavaScript; the access
-  token lives only in memory, is restored through the refresh cookie on reload,
-  and concurrent requests share one refresh operation across tabs via Web Locks
-  and `BroadcastChannel` (`frontend/src/api/session.ts`; 10 Node tests).
-- **Cookie origin policy** — refresh/logout validate `Origin` against the exact
-  CORS allowlist or the request Host; `SameSite=None` requires `Secure` and an
-  explicit Origin (`internal/delivery/handler/cookie_origin.go`; handler tests).
-- **Explicit administrator provisioning** — startup never creates or promotes an
-  account; `cmd/admin` creates one only when the normalised email does not exist
-  (`cmd/admin/main.go`).
-- **Current-role authorization** — admin routes resolve the role from the
-  database on each request instead of trusting a token claim
-  (`internal/delivery/handler/middleware/auth.go`).
+The React client is a Vite application in `frontend/`. Build it from source:
 
-### Request handling
+```sh
+cd frontend
+npm ci --ignore-scripts
+npm run build
+```
 
-- **Explicit CORS** from `CORS_ALLOWED_ORIGINS`: wildcards, userinfo, paths,
-  queries and fragments rejected; HTTPS required in production; middleware is
-  not installed for an empty allowlist (`router.go`, `middleware_test.go`).
-- **Bounded JSON** — `Content-Type: application/json` required, unknown fields
-  and trailing JSON rejected, `REQUEST_MAX_BODY_BYTES` enforced (`handler_test.go`).
-- **Rate limiting** — one atomic Redis Lua increment-and-expiry, real TTL in the
-  rate-limit headers, separate auth namespace, preflight skipped, fail-closed by
-  default (`internal/delivery/handler/middleware/ratelimit.go`).
-- **Trusted proxy boundary** — forwarding headers ignored unless the peer is in
-  `TRUSTED_PROXY_CIDRS`; chains evaluated right-to-left; `X-Real-IP` never used
-  as a fallback (`middleware/clientip.go`; `middleware_test.go`).
-- **Tasks CRUD and admin routes** under `/api/v1`, documented in
-  `docs/openapi.yaml` (`task_handler.go`, `admin_handler.go`).
-- **Health endpoint and graceful shutdown** in `cmd/api/main.go`.
+The output is `frontend/dist`. The Go binary serves that directory when it is
+present under the process working directory, with an SPA fallback to
+`index.html`. Start `Aegis` from the repository root after building the frontend:
 
-### Verification surface
+```sh
+cd /path/to/Aegis
+Aegis
+```
 
-- **59 Go unit tests** plus **6 service-backed integration tests** (65 total,
-  `go test ./...`).
-- **10 frontend tests** with the Node test runner (`npm test`).
-- **1 Playwright end-to-end test** of login → protected dashboard → logout
-  (`frontend/e2e/auth.spec.mjs`).
-- **Four CI jobs** — Go format/vet/race/build; PostgreSQL+Redis integration with
-  migrations and sqlc drift detection; container build and runtime smoke test;
-  frontend test, build, dependency audit and browser test.
+If `frontend/dist` is absent, the binary starts in API-only mode. Assets are not
+embedded in the executable, so a binary copied to another host needs a matching
+`frontend/dist` beside the working directory. During development, `npm run dev`
+serves the client on port 3000 and proxies `/api` and `/health` to the API on
+port 8080.
 
 ## Requirements
 
-- Docker with Compose, for the full stack and the quick start below.
-- Go 1.26 for a host build.
+- Go 1.26 or newer.
 - Node 22 or newer for the frontend.
+- PostgreSQL 14 or newer.
+- Redis 7 or newer.
+- The `migrate` CLI from golang-migrate, for the schema.
+
+Docker and Docker Compose are optional. The quick start uses two `docker run`
+containers for PostgreSQL and Redis, then runs the API on the host.
 
 ## Quick start
+
+The commands below were run against PostgreSQL 17 and Redis 7 on Linux. The API
+listens on port 18091 in this example so it does not collide with a service
+already using 8080. Change `HTTP_PORT` and the URLs together if you prefer
+another port.
 
 ```sh
 git clone https://github.com/Sifr-Dev/Aegis.git
 cd Aegis
-cp .env.example .env
+
+docker run -d --name aegis-postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=aegis_db \
+  -p 127.0.0.1:55432:5432 \
+  postgres:17-alpine
+
+docker run -d --name aegis-redis \
+  -p 127.0.0.1:56379:6379 \
+  redis:7-alpine
+
+migrate -path migrations \
+  -database 'postgres://postgres:postgres@127.0.0.1:55432/aegis_db?sslmode=disable' up
+
+cd frontend
+npm ci --ignore-scripts
+npm run build
+cd ..
+
+export APP_NAME=aegis-api
+export APP_VERSION=0.1.0
+export APP_ENV=local
+export LOG_LEVEL=info
+export HTTP_PORT=18091
+export HTTP_READ_TIMEOUT=10s
+export HTTP_WRITE_TIMEOUT=15s
+export HTTP_SHUTDOWN_TIMEOUT=10s
+export DATABASE_URL='postgres://postgres:postgres@127.0.0.1:55432/aegis_db?sslmode=disable'
+export REDIS_URL='redis://127.0.0.1:56379/0'
+export JWT_SECRET='quickstart-secret-with-at-least-32-bytes'
+export JWT_ISSUER=aegis-api
+export JWT_AUDIENCE=aegis-api-client
+export JWT_ACCESS_EXPIRATION=15m
+export JWT_REFRESH_EXPIRATION=168h
+export CORS_ALLOWED_ORIGINS='http://localhost:3000,http://localhost:5173'
+export RATE_LIMIT_MAX_REQUESTS=100
+export RATE_LIMIT_WINDOW=1m
+export RATE_LIMIT_FAIL_OPEN=false
+export RATE_LIMIT_SCOPE=api
+export REQUEST_MAX_BODY_BYTES=1048576
+export AUTH_COOKIE_NAME=refresh_token
+export AUTH_COOKIE_PATH=/api/v1/auth
+export AUTH_COOKIE_SECURE=false
+export AUTH_COOKIE_SAME_SITE=strict
+
+go install .
+Aegis
 ```
 
-Set `JWT_SECRET` to a unique value of at least 32 bytes (`openssl rand -hex 32`);
-the example leaves it empty on purpose. Then:
+`go install .` installs the same binary from the checkout. If
+`$(go env GOPATH)/bin` is not on your `PATH`, run
+`$(go env GOPATH)/bin/Aegis` instead.
+
+In a second terminal, register a user and call a protected route:
 
 ```sh
-docker compose up -d --build api      # PostgreSQL, Redis, migrations, API
+curl -s -c cookies.txt -X POST http://127.0.0.1:18091/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Quick Start","email":"quickstart@example.com","password":"secret123"}'
+
+TOKEN=$(curl -s -X POST http://127.0.0.1:18091/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"quickstart@example.com","password":"secret123"}' \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"]["access_token"])')
+
+curl -s -X POST http://127.0.0.1:18091/api/v1/tasks \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Ship Aegis docs"}'
+
+curl -s http://127.0.0.1:18091/api/v1/tasks -H "Authorization: Bearer $TOKEN"
 ```
 
-The API listens on `http://localhost:8080` and serves the built frontend. For a
-host development loop:
+The access token is in `data.access_token`. The refresh token is not in the JSON
+body: it is the HttpOnly cookie stored in `cookies.txt`. `POST
+/api/v1/auth/refresh` replaces the cookie without extending the session family's
+absolute expiry.
+
+Provision an administrator explicitly. Startup never creates or promotes an
+account:
 
 ```sh
-docker compose up -d postgres redis
-make migrate-up
-make run          # Vite dev server on :3000 proxies /api to the API
-```
-
-Provision the first administrator explicitly:
-
-```sh
-ADMIN_EMAIL=owner@example.com \
-ADMIN_PASSWORD='use-a-unique-password-of-at-least-12-bytes' \
+DATABASE_URL='postgres://postgres:postgres@127.0.0.1:55432/aegis_db?sslmode=disable' \
+ADMIN_EMAIL='owner@example.com' \
+ADMIN_PASSWORD='admin-password-123' \
 ADMIN_NAME='Owner' \
 go run ./cmd/admin
 ```
 
-Register and call a protected route:
-
-```sh
-curl -i -X POST http://localhost:8080/api/v1/auth/register \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"John Doe","email":"john@example.com","password":"secret123"}'
-
-curl -i -c cookies.txt -X POST http://localhost:8080/api/v1/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"john@example.com","password":"secret123"}'
-```
-
-The access token is in `data.access_token`; the refresh session is the HttpOnly
-cookie. `POST /api/v1/auth/refresh` replaces the cookie without extending the
-family's absolute expiry.
+The full HTTP contract is in [`docs/openapi.yaml`](docs/openapi.yaml). The
+package layout, request path and state model are in
+[`docs/architecture.md`](docs/architecture.md).
 
 ## Verification
 
 ```sh
-make fmt-check
-make vet
-make test                       # go test -race -coverprofile=coverage.out ./...
-go build ./cmd/...
-cd frontend && npm test && npm run build && npm run test:e2e
+go test ./...
+go vet ./...
+cd frontend && npm test && npm run build
 ```
 
-Service-backed integration suite (needs PostgreSQL and Redis):
-
-```sh
-GO_DB_INTEGRATION_DATABASE_URL='postgres://postgres:...@localhost:5432/aegis_test?sslmode=disable' \
-GO_DB_INTEGRATION_REDIS_URL='redis://localhost:6379/0' \
-go test -race -count=1 ./internal/integration
-```
-
-```text
-go test -race ./...
-  ok  config 71.0% | handler 37.7% | middleware 74.6% | infra/auth 63.3%
-  ok  usecase 64.8%  (total statement coverage 44.2%)
-  59 unit tests passed, 6 integration tests skipped without service URLs
-
-GO_DB_INTEGRATION_* go test -race ./internal/integration
-  ok  6 integration tests passed against real PostgreSQL 18 and a Redis-compatible server
-
-frontend: npm test -> 10 passed, 0 failed
-frontend: npm run build -> 1937 modules, dist/assets index-BWcxXpxC.js 399.19 kB (128.48 kB gzip)
-frontend: npm run test:e2e -> 1 passed (login, dashboard, logout)
-```
-
-Statement coverage is 44.2% overall because `cmd/*`, `internal/domain`,
-`internal/infra/db`, `internal/repository` and generated code contain no tests;
-that is reported rather than rounded up. The container job and `npm audit` run
-in CI.
-
-## Architecture
-
-```text
-┌─────────────────────────────────────────────────────┐
-│ Delivery      chi handlers, middleware, CORS, JSON   │
-├─────────────────────────────────────────────────────┤
-│ Use cases     user, task, administrator services     │
-├─────────────────────────────────────────────────────┤
-│ Domain        entities, DTOs, repository interfaces  │
-├─────────────────────────────────────────────────────┤
-│ Infra         pgx/sqlc, Redis sessions, JWT          │
-└─────────────────────────────────────────────────────┘
-```
-
-| Path | Responsibility |
-|---|---|
-| `cmd/api/` | Composition root, server lifecycle |
-| `cmd/admin/` | Explicit, non-promoting administrator provisioning |
-| `config/` | Environment parsing and validation |
-| `internal/delivery/handler/` | Handlers, router, middleware, responses |
-| `internal/usecase/` | Application services |
-| `internal/domain/` | Entities, DTOs, errors, interfaces |
-| `internal/infra/auth/` | JWT manager and session stores |
-| `internal/repository/` | sqlc-backed adapters |
-| `migrations/`, `sqlc/queries/` | Schema and query source |
-| `frontend/` | React/TypeScript client and Playwright test |
-| `docs/openapi.yaml` | HTTP contract |
-
-## Limitations
-
-- Browser session coordination has deterministic unit coverage and one mocked
-  Playwright flow; there is no real multi-browser end-to-end test.
-- Cookie-authenticated refresh/logout rely on SameSite plus exact Origin
-  validation rather than a double-submit CSRF token. A deployment that cannot use
-  those browser controls should add a CSRF token before widening the policy.
-- Reuse detection revokes the affected family, but there is no operator dashboard
-  for reuse events and no password-change flow.
-- The rollback for migration `000004` drops the index and role constraint but
-  cannot reconstruct pre-normalisation email or role values.
-- The rate limiter is a fixed-window counter, not a sliding-window algorithm.
-- No email verification, password reset, MFA, or account deletion.
-- `make lint` needs a separately installed `golangci-lint`; CI uses `go vet`.
+The Go suite has 62 tests that run without external services and 6 integration
+tests that require PostgreSQL and Redis. The frontend suite has 10 Node tests.
+The current results, coverage and the parts without tests are in
+[`docs/verification.md`](docs/verification.md).
 
 ## What it does not do
 
-- Real multi-browser E2E coverage and a CSRF token mode.
-- Password change, reset and email verification flows.
-- Sliding-window rate limiting and per-route budgets.
-- Admin audit log for reuse and role changes.
-- Refresh-family listing/revocation UI for the account owner.
-- OpenAPI-generated client types instead of hand-written ones.
-- A load benchmark for the auth and task routes.
+- No email verification, password reset, password change, MFA or account
+  deletion.
+- No double-submit CSRF token. Cookie auth relies on SameSite and exact `Origin`
+  validation.
+- No administrator audit log for reuse events or role changes.
+- No refresh-family listing or revocation screen for the account owner.
+- No OAuth, OpenID Connect, SAML or multi-tenant identity model.
+- No generated OpenAPI client types; the TypeScript types are written by hand.
+- No load benchmark for the auth and task routes.
+- No security audit. Read [`docs/limits.md`](docs/limits.md) before adapting it.
 
 ## License
 
