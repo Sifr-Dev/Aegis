@@ -78,7 +78,16 @@ configured port. `GET /health` returned `200` with `{"status":"ok"}`.
 
 `go install github.com/Sifr-Dev/Aegis@latest` was not used for this check. The
 latest tag is still `v0.1.0`, which predates the root package, so that query
-installs the older tree. A new tag is a release decision, not part of this work.
+installs the older tree. The pushed default branch was checked instead:
+
+```sh
+GOPROXY=direct go install github.com/Sifr-Dev/Aegis@main
+```
+
+That fetched the commit on `main`, produced `Aegis`, and the installed binary
+started against PostgreSQL and Redis and returned `200` from `/health`. A new tag
+is required before `@latest` selects this tree. Tagging is a release decision,
+not part of this work.
 
 ## Quick start
 
