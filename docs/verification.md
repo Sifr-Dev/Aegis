@@ -41,7 +41,7 @@ concurrent refresh with one winner, Redis session persistence, the Lua rotation
 script, rate-limit expiry, fail-closed and fail-open behaviour, credentialed
 CORS, and the cookie contract.
 
-Coverage from the same race run:
+Coverage from the same race run, with the integration variables above:
 
 ```sh
 go test -race -count=1 -coverprofile=coverage.out ./...
