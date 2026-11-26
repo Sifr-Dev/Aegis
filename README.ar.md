@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Aegis: واجهة برمجية متعددة الطبقات للمصادقة وعميل React" width="100%">
+<p align="center"><img src="assets/brand/product.svg" alt="Aegis" width="64" height="64"></p>
 
 # Aegis
 
@@ -204,6 +204,8 @@ PostgreSQL وRedis. وتضم مجموعة الواجهة الأمامية 10 ا�
 - لا أنواع عميل مولَّدة من OpenAPI، بل أنواع TypeScript مكتوبة يدويًا.
 - لا معيار حمل لمسارات المصادقة والمهام.
 - لا تدقيق أمني. اقرأ [`docs/limits.md`](docs/limits.md) قبل تكييف الخدمة.
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aegis/">Aegis</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## الترخيص
 
