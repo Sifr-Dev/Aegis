@@ -24,7 +24,7 @@
 تحديث لمرة واحدة مع إبطال عند إعادة الاستخدام، وملف تعريف ارتباط HttpOnly،
 وحدود صريحة لـ CORS والوكيل الموثوق، وعميل متصفح يبقي رمز الوصول خارج التخزين.
 تستهدف مهندسي الخلفية الذين يريدون خدمة صغيرة يمكن قراءتها من طرف إلى طرف قبل
-تكييف شكلها لمنتجهم. ليست مزود هوية، ولم تخضع لتدقيق أمني.
+تكييف شكلها لمنتجهم. وليست مزوّدة هوية، ولم تخضع لتدقيق أمني.
 
 ## التثبيت
 
@@ -202,7 +202,7 @@ PostgreSQL وRedis. وتضم مجموعة الواجهة الأمامية 10 ا�
 - لا واجهة لعرض عائلات التحديث أو إبطالها لمالك الحساب.
 - لا OAuth ولا OpenID Connect ولا SAML ولا نموذج متعدد المستأجرين.
 - لا أنواع عميل مولَّدة من OpenAPI، بل أنواع TypeScript مكتوبة يدويًا.
-- لا معيار حمل لمسارات المصادقة والمهام.
+- لا قياس أداء تحت الحمل لمسارات المصادقة والمهام.
 - لا تدقيق أمني. اقرأ [`docs/limits.md`](docs/limits.md) قبل تكييف الخدمة.
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aegis/">Aegis</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
