@@ -1,7 +1,7 @@
 {
   "name": "Aegis",
   "displayName": "Aegis",
-  "repo": "mizan",
+  "repo": "Aegis",
   "description": "Layered Go authentication and task API with a React client, Redis sessions and JWT rotation",
   "summary": "Registration, purpose-bound JWT rotation with reuse revocation, HttpOnly refresh cookies, explicit admin provisioning and a typed React frontend.",
   "stack": [

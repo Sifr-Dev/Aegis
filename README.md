@@ -98,7 +98,7 @@ and the browser UI and page title say Aegis.
 
 ```sh
 git clone https://github.com/Sifr-Dev/Aegis.git
-cd mizan
+cd Aegis
 cp .env.example .env
 ```
 
