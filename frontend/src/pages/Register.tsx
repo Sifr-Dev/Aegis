@@ -43,7 +43,7 @@ export function Register() {
       >
         <div className="text-center mb-8">
           <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center mx-auto mb-4">
-            <span className="text-sm font-bold text-white">G</span>
+            <span className="text-sm font-bold text-white">A</span>
           </div>
           <h1 className="text-lg font-semibold text-zinc-100">Create your account</h1>
           <p className="text-sm text-zinc-600 mt-1">Get started with Aegis</p>
