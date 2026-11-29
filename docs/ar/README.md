@@ -144,7 +144,7 @@
 
 ```sh
 make migrate-up
-make migrate-down        # تراجع خطوة واحدة
+make migrate-down
 make migrate-create NAME=add_something
 make sqlc
 ```
