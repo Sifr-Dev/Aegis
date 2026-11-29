@@ -1,5 +1,7 @@
 # Architecture
 
+**English** | [العربية](ar/architecture.md)
+
 Aegis is one Go HTTP process plus a static React build. The Go process owns the
 API, the authentication state and the static file handler. PostgreSQL stores
 accounts and tasks. Redis stores session families and rate-limit counters. There

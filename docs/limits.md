@@ -1,5 +1,7 @@
 # Limits
 
+**English** | [العربية](ar/limits.md)
+
 This page records what Aegis does not do and where its current behaviour stops.
 It is a description of the shipped code, not a roadmap.
 

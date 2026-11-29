@@ -177,7 +177,8 @@ go run ./cmd/admin
 ```
 
 عقد HTTP الكامل في [`docs/openapi.yaml`](docs/openapi.yaml). تخطيط الحزم ومسار
-الطلب ونموذج الحالة في [`docs/architecture.md`](docs/architecture.md).
+الطلب ونموذج الحالة في [`docs/architecture.md`](docs/architecture.md). والنسخ
+العربية من المستندات العميقة في [`docs/ar/`](docs/ar/).
 
 ## التحقق
 
