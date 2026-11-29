@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Sifr-Dev/mizan/internal/domain"
+	"github.com/Sifr-Dev/Aegis/internal/domain"
 	"golang.org/x/crypto/bcrypt"
 )
 
