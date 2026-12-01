@@ -4,8 +4,6 @@
 
 # Aegis
 
-**A layered Go API for authentication and tasks, with a React client and real session rotation.**
-
 <p>
   <img alt="Go 1.26.3" src="https://img.shields.io/badge/GO-1.26.3-00ADD8?style=for-the-badge&logo=go&logoColor=white&labelColor=05070a">
   <img alt="React 18" src="https://img.shields.io/badge/REACT-18-61DAFB?style=for-the-badge&logo=react&logoColor=white&labelColor=05070a">
@@ -20,18 +18,20 @@
 
 </div>
 
-> Aegis is a complete authentication surface: chi handlers, use cases, sqlc
-> repositories, Redis-backed session families, and a Vite frontend that keeps the
-> refresh token out of JavaScript.
+A Go REST API for sign-up, login and per-user tasks, with a React client.
+Sessions rotate refresh tokens and revoke a whole session family if an old token
+is reused. The refresh token stays out of JavaScript (cookie only).
+
+Requires Docker with Compose to run the quick start, plus Go 1.26 and Node 22 or
+newer for a host build. It has no email verification, password reset or MFA, and
+it has not had a security audit. Read Limitations before using any of it.
 
 ## What it is
 
 Aegis is a Go REST API plus React/TypeScript client for registration, login,
 task ownership and explicit administrator management. The backend is layered —
 delivery (chi), use cases, domain interfaces, infrastructure (pgx/sqlc, Redis,
-JWT) — and the frontend consumes a documented OpenAPI contract. It is a real
-implementation with a deliberately small operational surface: the claims below
-describe this repository, not a hypothetical deployment.
+JWT) — and the frontend consumes a documented OpenAPI contract.
 
 The Go module path is `github.com/Sifr-Dev/Aegis`, the service name is
 `aegis-api`, and the repository is `Sifr-Dev/Aegis`. The browser UI and page
@@ -96,6 +96,12 @@ title say Aegis.
 - **Four CI jobs** — Go format/vet/race/build; PostgreSQL+Redis integration with
   migrations and sqlc drift detection; container build and runtime smoke test;
   frontend test, build, dependency audit and browser test.
+
+## Requirements
+
+- Docker with Compose, for the full stack and the quick start below.
+- Go 1.26 for a host build.
+- Node 22 or newer for the frontend.
 
 ## Quick start
 
@@ -164,9 +170,6 @@ GO_DB_INTEGRATION_REDIS_URL='redis://localhost:6379/0' \
 go test -race -count=1 ./internal/integration
 ```
 
-Observed on this machine (2026-11-29; Go 1.27.4, Node 26.13.1, PostgreSQL 18.7,
-Valkey 9.2.1, AMD Ryzen 7 7435HS, Linux 7.3.4):
-
 ```text
 go test -race ./...
   ok  config 71.0% | handler 37.7% | middleware 74.6% | infra/auth 63.3%
@@ -174,17 +177,17 @@ go test -race ./...
   59 unit tests passed, 6 integration tests skipped without service URLs
 
 GO_DB_INTEGRATION_* go test -race ./internal/integration
-  ok  6 integration tests passed against real PostgreSQL 18 and Valkey 9
+  ok  6 integration tests passed against real PostgreSQL 18 and a Redis-compatible server
 
 frontend: npm test -> 10 passed, 0 failed
 frontend: npm run build -> 1937 modules, dist/assets index-BWcxXpxC.js 399.19 kB (128.48 kB gzip)
 frontend: npm run test:e2e -> 1 passed (login, dashboard, logout)
 ```
 
-The container job and `npm audit` were not run locally (no Docker daemon on this
-host); CI runs both. Statement coverage is 44.2% overall because `cmd/*`,
-`internal/domain`, `internal/infra/db`, `internal/repository` and generated code
-contain no tests; that is reported rather than rounded up.
+Statement coverage is 44.2% overall because `cmd/*`, `internal/domain`,
+`internal/infra/db`, `internal/repository` and generated code contain no tests;
+that is reported rather than rounded up. The container job and `npm audit` run
+in CI.
 
 ## Architecture
 
@@ -229,7 +232,7 @@ contain no tests; that is reported rather than rounded up.
 - No email verification, password reset, MFA, or account deletion.
 - `make lint` needs a separately installed `golangci-lint`; CI uses `go vet`.
 
-## Roadmap (NOT IMPLEMENTED)
+## What it does not do
 
 - Real multi-browser E2E coverage and a CSRF token mode.
 - Password change, reset and email verification flows.
@@ -242,13 +245,3 @@ contain no tests; that is reported rather than rounded up.
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
----
-
-<p align="center">
-  <img src="assets/negative-mark.svg" alt="Negative" width="28">
-  <br>
-  Part of the <strong>Negative</strong> portfolio.
-  <br>
-  <strong>English</strong> | <a href="README.ar.md">العربية</a>
-</p>
