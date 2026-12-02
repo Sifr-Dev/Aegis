@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Aegis: layered authentication API and React client" width="100%">
+<p align="center"><img src="assets/brand/product.svg" alt="Aegis" width="64" height="64"></p>
 
 # Aegis
 
@@ -210,6 +210,8 @@ The current results, coverage and the parts without tests are in
 - No generated OpenAPI client types; the TypeScript types are written by hand.
 - No load benchmark for the auth and task routes.
 - No security audit. Read [`docs/limits.md`](docs/limits.md) before adapting it.
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aegis/">Aegis</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## License
 
