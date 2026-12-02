@@ -29,7 +29,7 @@
 ## التثبيت
 
 ```sh
-go install github.com/Sifr-Dev/Aegis@latest
+go install github.com/Sifr-Dev/Aegis/cmd/api@latest
 ```
 
 يثبّت الأمر الخدمة باسم `Aegis` داخل `$(go env GOPATH)/bin`. اسم الخدمة في
