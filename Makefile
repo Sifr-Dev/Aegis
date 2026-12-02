@@ -18,17 +18,17 @@ help: ## Display this help message
 build: ## Build the Go binary + frontend
 	mkdir -p $(BUILD_DIR)
 	$(MAKE) frontend-build
-	go build -ldflags="-w -s" -o $(BUILD_DIR)/$(APP_NAME) ./cmd/api
+	go build -ldflags="-w -s" -o $(BUILD_DIR)/$(APP_NAME) .
 
 run: ## Run the application locally (serves API + frontend)
 	$(MAKE) frontend-build
-	go run ./cmd/api
+	go run .
 
 dev: ## Run both backend and frontend in dev mode
 	@echo "Start the frontend dev server in another terminal:"
 	@echo "  cd frontend && npm run dev"
 	@echo "Then start the backend:"
-	@echo "  go run ./cmd/api"
+	@echo "  go run ."
 	@$(MAKE) -j2 backend frontend-dev
 
 backend: ## Run backend with live reload (requires air)
