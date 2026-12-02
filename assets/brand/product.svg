@@ -1,13 +1,13 @@
-<svg width="96" height="64" viewBox="0 0 96 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_4_5406)">
-<path d="M80 0H16V64H80V0Z" fill="#020307"/>
-<path d="M80 0H16V64H80V0Z" fill="#E8EDE9"/>
-<path d="M28 12H68V32C68 40.8889 61.3333 48.4444 48 54.6667C34.6667 48.4444 28 40.8889 28 32V12Z" fill="#020307"/>
-<path d="M48 33.0667C50.7982 33.0667 53.0667 30.7983 53.0667 28C53.0667 25.2018 50.7982 22.9333 48 22.9333C45.2018 22.9333 42.9333 25.2018 42.9333 28C42.9333 30.7983 45.2018 33.0667 48 33.0667Z" fill="#E8EDE9"/>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_4_5407)">
+<path d="M64 0H0V64H64V0Z" fill="#020307"/>
+<path d="M64 0H0V64H64V0Z" fill="#E8EDE9"/>
+<path d="M12 12H52V32C52 40.8889 45.3333 48.4444 32 54.6667C18.6667 48.4444 12 40.8889 12 32V12Z" fill="#020307"/>
+<path d="M32 33.0667C34.7982 33.0667 37.0667 30.7983 37.0667 28C37.0667 25.2018 34.7982 22.9333 32 22.9333C29.2018 22.9333 26.9333 25.2018 26.9333 28C26.9333 30.7983 29.2018 33.0667 32 33.0667Z" fill="#E8EDE9"/>
 </g>
 <defs>
-<clipPath id="clip0_4_5406">
-<rect width="64" height="64" fill="white" transform="translate(16)"/>
+<clipPath id="clip0_4_5407">
+<rect width="64" height="64" fill="white"/>
 </clipPath>
 </defs>
 </svg>
