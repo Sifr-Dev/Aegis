@@ -183,7 +183,8 @@ go run ./cmd/admin
 
 The full HTTP contract is in [`docs/openapi.yaml`](docs/openapi.yaml). The
 package layout, request path and state model are in
-[`docs/architecture.md`](docs/architecture.md).
+[`docs/architecture.md`](docs/architecture.md). The Arabic versions of the deep
+documents are in [`docs/ar/`](docs/ar/).
 
 ## Verification
 
