@@ -1,13 +1,1 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_4_5407)">
-<path d="M64 0H0V64H64V0Z" fill="#020307"/>
-<path d="M64 0H0V64H64V0Z" fill="#E8EDE9"/>
-<path d="M12 12H52V32C52 40.8889 45.3333 48.4444 32 54.6667C18.6667 48.4444 12 40.8889 12 32V12Z" fill="#020307"/>
-<path d="M32 33.0667C34.7982 33.0667 37.0667 30.7983 37.0667 28C37.0667 25.2018 34.7982 22.9333 32 22.9333C29.2018 22.9333 26.9333 25.2018 26.9333 28C26.9333 30.7983 29.2018 33.0667 32 33.0667Z" fill="#E8EDE9"/>
-</g>
-<defs>
-<clipPath id="clip0_4_5407">
-<rect width="64" height="64" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="aegis emblem"><rect x="2" y="2" width="96" height="96" rx="2" fill="#FFFFFF" stroke="#11131A" stroke-width="4"/><polygon points="50,14 84,30 84,62 50,88 16,62 16,30" fill="none" stroke="#0D0F17" stroke-width="6.5" stroke-linejoin="miter"/><polygon points="50,30 70,42 70,58 50,74 30,58 30,42" fill="#DC3522"/><circle cx="50" cy="52" r="7" fill="#0D0F17"/></svg>
