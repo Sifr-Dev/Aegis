@@ -193,21 +193,6 @@ PostgreSQL وRedis. وتضم مجموعة الواجهة الأمامية 10 ا�
 الحالية والتغطية والأجزاء التي لا تغطيها الاختبارات في
 [`docs/verification.md`](docs/verification.md).
 
-## ما لا يفعله
-
-- لا تحقق بالبريد، ولا استعادة كلمة المرور، ولا تغييرها، ولا مصادقة متعددة
-  العوامل، ولا حذف حساب.
-- لا رمز CSRF مزدوج الإرسال. تعتمد مصادقة ملف الارتباط على SameSite والتحقق
-  الدقيق من `Origin`.
-- لا سجل تدقيق للمسؤول عن أحداث إعادة الاستخدام أو تغييرات الدور.
-- لا واجهة لعرض عائلات التحديث أو إبطالها لمالك الحساب.
-- لا OAuth ولا OpenID Connect ولا SAML ولا نموذج متعدد المستأجرين.
-- لا أنواع عميل مولَّدة من OpenAPI، بل أنواع TypeScript مكتوبة يدويًا.
-- لا قياس أداء تحت الحمل لمسارات المصادقة والمهام.
-- لا تدقيق أمني. اقرأ [`docs/limits.md`](docs/limits.md) قبل تكييف الخدمة.
-
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aegis/">Aegis</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
-
 ## الترخيص
 
 MIT. راجع [LICENSE](LICENSE).

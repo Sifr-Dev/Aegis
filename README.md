@@ -199,21 +199,6 @@ tests that require PostgreSQL and Redis. The frontend suite has 10 Node tests.
 The current results, coverage and the parts without tests are in
 [`docs/verification.md`](docs/verification.md).
 
-## What it does not do
-
-- No email verification, password reset, password change, MFA or account
-  deletion.
-- No double-submit CSRF token. Cookie auth relies on SameSite and exact `Origin`
-  validation.
-- No administrator audit log for reuse events or role changes.
-- No refresh-family listing or revocation screen for the account owner.
-- No OAuth, OpenID Connect, SAML or multi-tenant identity model.
-- No generated OpenAPI client types; the TypeScript types are written by hand.
-- No load benchmark for the auth and task routes.
-- No security audit. Read [`docs/limits.md`](docs/limits.md) before adapting it.
-
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aegis/">Aegis</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
